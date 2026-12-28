@@ -23,6 +23,36 @@ button{cursor:pointer}button[aria-pressed="true"],button.primary{background:var(
 <body>
 <main>
 <header><h1>Promise Map 2027</h1><div class="mute" id="status">Loading…</div></header>
+<style>#help summary{cursor:pointer;font-family:Georgia,serif;font-weight:bold;font-size:1.1rem}#help h3{font-size:1rem;margin:16px 0 4px}#help ul,#help ol{margin:0;padding-left:22px}#help li{margin:4px 0}#help p{margin:4px 0}#help a{color:var(--accent)}</style>
+<details class="card" id="help">
+<summary>How to use this app</summary>
+<h3>Add it to your phone first</h3>
+<ul>
+<li><strong>iPhone:</strong> open this page in Safari, tap Share, then "Add to Home Screen".</li>
+<li><strong>Android:</strong> open this page in Chrome, open the menu, then "Install app" or "Add to Home screen".</li>
+</ul>
+<p>Do this before writing entries, and always open the app from its icon.</p>
+<h3>Map a promise</h3>
+<ol>
+<li>Pick the month, then tap a chapter to read it.</li>
+<li>Tap a verse that holds a promise. Its reference is filled in for you.</li>
+<li>Write the promise in your own words, its condition and context, and your prayer. Then tap Save promise.</li>
+<li>Tap "Mark as read" when you finish the chapter.</li>
+</ol>
+<h3>Back up your journal</h3>
+<p>Your journal is saved only on this device. Deleting the app, clearing browser data or losing your phone can erase it.</p>
+<ul>
+<li><strong>To back up:</strong> tap "Save backup" at the bottom of the app, ideally once a week. Keep the file somewhere safe.</li>
+<li><strong>To restore:</strong> tap "Restore backup" and choose your saved file.</li>
+<li>A backup contains your personal entries, so share it only with people you trust.</li>
+</ul>
+<h3>Bible text</h3>
+<ul>
+<li>King James Version: public domain in the US. Crown rights apply in the United Kingdom.</li>
+<li>World English Bible: public domain. The name is a trademark of eBible.org.</li>
+<li>"Read in NIrV" opens Bible Gateway and needs internet. No NIrV text is stored in this app.</li>
+</ul>
+</details>
 <style>#months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:14px}#months button{padding:8px 0}#chapters{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#chapters button{min-width:42px;padding:5px 8px;font-size:.85rem}</style>
 <nav id="months" aria-label="Month"></nav>
 <section class="card">
@@ -202,6 +232,7 @@ function start(){
     note="Private journal, saved on this device.";
   }catch{note="Could not open your journal. Check that browser storage is allowed, then reload."}
   $("status").textContent=note;$("save").disabled=!store;render();
+  $("help").open=!!store&&!Object.keys(entries).length&&!matchMedia("(display-mode: standalone)").matches;
   navigator.storage?.persist?.();
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 }

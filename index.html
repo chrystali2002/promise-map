@@ -52,6 +52,8 @@ button{cursor:pointer}button[aria-pressed="true"],button.primary{background:var(
 <li>World English Bible: public domain. The name is a trademark of eBible.org.</li>
 <li>"Read in NIrV" opens Bible Gateway and needs internet. No NIrV text is stored in this app.</li>
 </ul>
+<h3>Privacy</h3>
+<p>This app counts visits and installs anonymously using GoatCounter, without cookies. Your journal entries, prayers and reading progress are never sent.</p>
 </details>
 <style>#months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:14px}#months button{padding:8px 0}#chapters{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#chapters button{min-width:42px;padding:5px 8px;font-size:.85rem}</style>
 <nav id="months" aria-label="Month"></nav>
@@ -223,6 +225,22 @@ $("file").onchange=async()=>{
     entries={...data.e};done={...data.d};render();$("bmsg").textContent=`Restored ${good.length} promises.`;
   }catch{$("bmsg").textContent="That file could not be restored. Choose a Promise Map backup file."}
 };
+// Anonymous counts only. A plain image request is used so that no outside script runs on this page.
+function count(path,title,event,ok){
+  if(location.hostname!=="chrystali2002.github.io"||navigator.webdriver&&!window.countTest)return;
+  const q=new URLSearchParams({p:path,t:title,rnd:Math.random().toString(36).slice(2)});if(event)q.set("e","true");
+  const i=new Image();i.referrerPolicy="no-referrer";if(ok)i.onload=ok;
+  i.src="https://chrystali2002.goatcounter.com/count?"+q;
+}
+function countVisit(){
+  count("/promise-map/","Promise Map 2027");
+  const installed=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  try{
+    // remembered only once the count got through, so a first opening offline is counted later
+    if(installed&&!localStorage.getItem("promisemap-installed"))
+      count("promise-map-install","Promise Map installed",true,()=>{try{localStorage.setItem("promisemap-installed","1")}catch{}});
+  }catch{}
+}
 function start(){
   let note;
   try{
@@ -237,6 +255,7 @@ function start(){
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 }
 start();
+countVisit();
 </script>
 </body>
 </html>

@@ -29,6 +29,15 @@ button{cursor:pointer}button[aria-pressed="true"],button.primary{background:var(
 <h2 id="book"></h2><div id="theme"></div><div class="mute" id="pace"></div>
 <div class="mute" id="progress"></div><div id="chapters"></div>
 </section>
+<style>#reader{scroll-margin-top:8px}#verses button{display:block;width:100%;text-align:left;border:0;background:none;padding:5px 2px;font-family:Georgia,serif;line-height:1.6}#verses sup{color:var(--mute);margin-right:5px}#translation{margin-top:8px}#nirv{display:inline-block;padding:8px 12px;border:1px solid var(--accent);border-radius:8px;color:var(--accent);text-decoration:none}</style>
+<section class="card" id="reader" hidden>
+<h2 id="rtitle"></h2>
+<label class="mute">Translation <select id="translation"><option value="kjv">King James Version</option><option value="web">World English Bible</option></select></label>
+<div class="mute">Tap a verse to start a promise entry for it.</div>
+<div id="verses"></div>
+<p><a id="nirv" target="_blank" rel="noopener noreferrer">Read in NIrV on Bible Gateway ↗</a> <span class="mute">(needs internet)</span></p>
+<div class="row"><button type="button" id="mark" class="primary"></button><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button></div>
+</section>
 <style>form label{display:block;margin-top:10px;font-size:.9rem}form input,form select,form textarea{width:100%;margin-top:3px}.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}</style>
 <section class="card">
 <h2 id="formtitle">Map a promise</h2>
@@ -86,11 +95,46 @@ function render(){
   }
   $("pace").textContent=pace;
   const set=new Set(done[month]||[]);
-  $("progress").textContent=`${set.size} of ${ch.length} read. Tap a chapter when you finish it.`;
-  $("chapters").replaceChildren(...ch.map(c=>{const b=document.createElement("button");b.textContent=c;b.setAttribute("aria-pressed",set.has(c));b.disabled=!store;
-    b.onclick=()=>{set.has(c)?set.delete(c):set.add(c);done[month]=[...set];render();store.setDone(month,done[month]).catch(fail)};return b}));
+  $("progress").textContent=`${set.size} of ${ch.length} read. Tap a chapter to open it.`;
+  $("chapters").replaceChildren(...ch.map(c=>{const b=document.createElement("button");b.textContent=c;b.setAttribute("aria-pressed",set.has(c));b.onclick=()=>openChapter(c,true);return b}));
   renderList();
 }
+let open=null;
+const texts={};
+function place(label){
+  const m=label.match(/^(Eph|Phil) (\d+)$/);
+  if(m)return[m[1]==="Eph"?"Ephesians":"Philippians",+m[2]];
+  return[month===3||month===4?"Isaiah":M[month][1],+label];
+}
+async function openChapter(label,scroll){
+  open={month,label};
+  const t=$("translation").value,[book,n]=place(label),name=(book==="Psalms"?"Psalm":book)+" "+n;
+  $("nirv").href="https://www.biblegateway.com/passage/?"+new URLSearchParams({search:book+" "+n,version:"NIRV"});
+  $("reader").hidden=false;$("rtitle").textContent=name;$("verses").textContent="Loading…";markLabel();
+  if(scroll)$("reader").scrollIntoView();
+  try{
+    texts[t]=texts[t]||fetch(t+".json").then(r=>{if(!r.ok)throw 0;return r.json()});
+    const all=await texts[t];
+    if(open.label!==label||open.month!==month||$("translation").value!==t)return;
+    $("verses").replaceChildren(...all[book][n-1].map((text,i)=>{
+      const b=document.createElement("button"),num=document.createElement("sup");b.type="button";num.textContent=i+1;b.append(num,text);
+      b.onclick=()=>{if(editing){editing=null;$("form").reset();mode()}$("ref").value=`${name}:${i+1} (${t.toUpperCase()})`;$("form").scrollIntoView();$("promise").focus({preventScroll:true})};
+      return b}));
+  }catch{delete texts[t];$("verses").textContent="The text could not be loaded. Connect to the internet and open the chapter again."}
+}
+function markLabel(){
+  const read=(done[open.month]||[]).includes(open.label),ch=M[open.month][3],i=ch.indexOf(open.label);
+  $("mark").textContent=read?"Read ✓ (tap to undo)":"Mark as read";$("mark").disabled=!store;
+  $("prev").disabled=i<=0;$("next").disabled=i>=ch.length-1;
+}
+$("mark").onclick=()=>{
+  const set=new Set(done[open.month]||[]),m=open.month;set.has(open.label)?set.delete(open.label):set.add(open.label);
+  store.setDone(m,[...set]).then(()=>{done[m]=[...set];render();markLabel()}).catch(fail);
+};
+const step=d=>openChapter(M[month][3][M[month][3].indexOf(open.label)+d],true);
+$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
+try{$("translation").value=localStorage.getItem("promisemap-translation")||"kjv"}catch{}
+$("translation").onchange=()=>{try{localStorage.setItem("promisemap-translation",$("translation").value)}catch{}openChapter(open.label)};
 function renderList(){
   const q=$("search").value.trim().toLowerCase();
   const rows=Object.entries(entries).filter(([,e])=>(whole||q||e.month===month)&&(!q||[e.ref,e.promise,e.context,e.prayer,e.type].join(" ").toLowerCase().includes(q))).sort((a,b)=>a[1].month-b[1].month||a[1].at-b[1].at);
@@ -109,7 +153,7 @@ const fill=e=>F.forEach(k=>$(k).value=e[k]||"");
 function mode(){$("formtitle").textContent=editing?"Edit promise":"Map a promise";$("cancel").hidden=!editing}
 function fail(){$("msg").textContent="That did not save. Check your connection and try again."}
 
-M.forEach((m,i)=>{const b=document.createElement("button");b.textContent=m[0].slice(0,3);b.onclick=()=>{month=i;render()};$("months").append(b)});
+M.forEach((m,i)=>{const b=document.createElement("button");b.textContent=m[0].slice(0,3);b.onclick=()=>{month=i;open=null;$("reader").hidden=true;render()};$("months").append(b)});
 $("cancel").onclick=()=>{editing=null;$("form").reset();mode()};
 $("scope").onclick=()=>{whole=!whole;$("scope").setAttribute("aria-pressed",whole);renderList()};
 $("search").oninput=renderList;

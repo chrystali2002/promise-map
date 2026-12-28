@@ -1,5 +1,5 @@
-const C="promise-map-v1";
-const FILES=["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"];
+const C="promise-map-v4";
+const FILES=["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","web.json","kjv.json"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch",e=>{

@@ -14,6 +14,9 @@ Your journal is saved only on your phone. Deleting the app, clearing browser dat
 
 The "Read in NIrV" button opens Bible Gateway (needs internet). No NIrV text is stored in this app.
 
+## Privacy
+The app counts visits and installs anonymously with GoatCounter, without cookies. Journal entries, prayers and reading progress are never sent.
+
 
 ## Add it to a phone
 - iPhone: open the link in Safari, tap Share, then "Add to Home Screen".

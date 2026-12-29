@@ -65,6 +65,7 @@ button{cursor:pointer}button[aria-pressed="true"],button.primary{background:var(
 </details>
 <style>#months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:14px}#months button{padding:8px 0}#chapters{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#chapters button{min-width:42px;padding:5px 8px;font-size:.85rem}</style>
 <style>#nudge{border-color:var(--accent)}#potd .words{font-family:Georgia,serif;font-size:1.1rem}#potd div,#potd p{overflow-wrap:anywhere;white-space:pre-wrap;margin:6px 0 0}</style>
+<section class="card" id="update" hidden><strong>A new version is ready</strong><div class="mute">Save anything you are writing first. Your journal will stay as it is.</div><div class="row"><button type="button" class="primary" id="updatenow">Update now</button></div></section>
 <section class="card" id="nudge" hidden><strong>Time for a backup</strong><div class="mute" id="nudgetext"></div>
 <div class="row"><button type="button" class="primary" id="nudgeyes">Save backup</button><button type="button" id="nudgelater">Remind me later</button></div></section>
 <section class="card" id="potd" hidden><h2>Your promise for today</h2><strong id="potdref"></strong><div class="words" id="potdwords"></div><div id="potdprayer"></div>
@@ -120,7 +121,8 @@ button{cursor:pointer}button[aria-pressed="true"],button.primary{background:var(
 <section class="card" id="keep" hidden><div class="row"><button type="button" class="primary" id="keepprint">Print or save as PDF</button><button type="button" id="keepsave">Save as file</button><button type="button" id="keepclose">Close</button></div><div class="mute screen">If printing does not open on your phone, save the file and print it from a computer.</div><div id="keepbody"></div></section>
 <section class="card"><h2>Settings</h2>
 <div class="filters"><label>Text size<select id="size"><option value="100">Normal</option><option value="118">Large</option><option value="140">Extra large</option></select></label><label>Start with Genesis in<select id="startmonth"></select></label></div>
-<div class="mute" style="margin-top:8px">Starting later in the year? Choose your first month, and the 12 books follow from there. Your entries and reading progress stay with their books.</div></section>
+<div class="mute" style="margin-top:8px">Starting later in the year? Choose your first month, and the 12 books follow from there. Your entries and reading progress stay with their books.</div>
+<div class="row"><button type="button" id="checkupdate">Check for update</button></div><div class="mute" id="version" role="status"></div></section>
 <section class="card">
 <h2>Backup</h2>
 <div class="mute">Your journal is stored only on this device. Save a backup often and keep it somewhere safe.</div>
@@ -351,6 +353,21 @@ $("keepopen").onclick=()=>{
 $("keepclose").onclick=()=>$("keep").hidden=true;
 $("keepprint").onclick=()=>print();
 $("keepsave").onclick=()=>download("my-year-in-promises.html",'<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Year in Promises</title><style>body{max-width:680px;margin:30px auto;padding:0 16px;font:17px/1.6 Georgia,serif}h1,.sum{text-align:center}h2{border-bottom:1px solid #ccc;margin-top:28px}article{break-inside:avoid;padding:8px 0;overflow-wrap:anywhere;white-space:pre-wrap}p{margin:4px 0}</style>'+$("keepbody").innerHTML+"</html>","text/html");
+
+// ---- updates: VERSION must match the number in sw.js ----
+const VERSION=10;
+$("version").textContent="Version "+VERSION;
+async function checkUpdate(){
+  try{
+    const r=await fetch("sw.js",{cache:"no-store"});if(!r.ok)return null;
+    const v=+((await r.text()).match(/promise-map-v(\d+)/)||[])[1],fresh=v>VERSION;
+    $("update").hidden=!fresh;return fresh;
+  }catch{return null}
+}
+$("checkupdate").onclick=async()=>{const f=await checkUpdate();$("version").textContent=`Version ${VERSION}. `+(f===null||!navigator.onLine?"Could not check. Connect to the internet and try again.":f?"A new version is ready at the top of the app.":"You have the newest version.")};
+$("updatenow").onclick=()=>location.reload();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
+checkUpdate();
 
 // ---- settings ----
 THEMES.forEach((t,i)=>{const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=t;c.id="theme"+i;l.append(c,t);$("themes").append(l)});

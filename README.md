@@ -2,6 +2,15 @@
 A Bible promise journal and reading tracker. Entries stay on the user's own device.
 The app is at https://chrystali2002.github.io/promise-map/
 
+## Features
+- Daily reading plan for 12 books, with a choice of start month
+- KJV and World English Bible text, offline, with read-aloud
+- Promise journal with themes, prayer follow-up and a promise for each day
+- Share a promise as an image or message, without the prayer
+- Year in promises keepsake to print or save
+- Text size setting, backup and backup reminder
+
+
 ## Back up your journal
 Your journal is saved only on your phone. Deleting the app, clearing browser data or losing your phone can erase it.
 - To back up: tap **Save backup** at the bottom of the app, ideally once a week, and keep the file somewhere safe.

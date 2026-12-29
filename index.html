@@ -28,10 +28,16 @@ button{cursor:pointer}button[aria-pressed="true"],button.primary{background:var(
 <summary>How to use this app</summary>
 <h3>Add it to your phone first</h3>
 <ul>
-<li><strong>iPhone:</strong> open this page in Safari, tap Share, then "Add to Home Screen".</li>
+<li><strong>iPhone:</strong> open this page in Safari. Tap the three lines (☰) to the left of the address, then "Share", then "Add to Home Screen". If you don't see it, tap "View More" first. Leave "Open as Web App" on and tap "Add". On iOS 26, tap the three dots (•••) instead of the three lines. If you see a Share button on the page bar, just tap that.</li>
 <li><strong>Android:</strong> open this page in Chrome and tap the three dots (⋮). Tap "Install and create shortcut", then "Install". On some phones the menu says "Install app" or "Add to Home screen" instead. If you are offered both, choose "Install", not "Create shortcut".</li>
 </ul>
 <p>Do this before writing entries, and always open the app from its icon.</p>
+<style>#watch{margin-top:10px}#watch video{display:block;width:100%;max-width:300px;aspect-ratio:9/16;margin:10px auto 0;border-radius:12px;background:#2f5d62}</style>
+<div id="watch"><strong>Prefer to watch?</strong> <span class="mute">Each video is under a minute, with captions and no sound.</span>
+<div class="row" id="watchrow"><button type="button" id="w-iphone" aria-expanded="false" aria-controls="v-iphone">▶ iPhone video</button><button type="button" id="w-android" aria-expanded="false" aria-controls="v-android">▶ Android video</button></div>
+<video id="v-iphone" src="install-iphone.mp4" poster="install-iphone.jpg" preload="none" controls playsinline muted hidden aria-label="How to add the app to an iPhone. The written steps are above."></video>
+<video id="v-android" src="install-android.mp4" poster="install-android.jpg" preload="none" controls playsinline muted hidden aria-label="How to add the app to an Android phone. The written steps are above."></video>
+<div class="mute" id="wmsg" role="status"></div></div>
 <h3>Map a promise</h3>
 <ol>
 <li>Pick the month, then tap a chapter in "Today's reading" or the "Daily reading plan". The plan spreads each book over the whole month.</li>
@@ -355,7 +361,7 @@ $("keepprint").onclick=()=>print();
 $("keepsave").onclick=()=>download("my-year-in-promises.html",'<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Year in Promises</title><style>body{max-width:680px;margin:30px auto;padding:0 16px;font:17px/1.6 Georgia,serif}h1,.sum{text-align:center}h2{border-bottom:1px solid #ccc;margin-top:28px}article{break-inside:avoid;padding:8px 0;overflow-wrap:anywhere;white-space:pre-wrap}p{margin:4px 0}</style>'+$("keepbody").innerHTML+"</html>","text/html");
 
 // ---- updates: VERSION must match the number in sw.js ----
-const VERSION=10;
+const VERSION=11;
 $("version").textContent="Version "+VERSION;
 async function checkUpdate(){
   try{
@@ -368,6 +374,19 @@ $("checkupdate").onclick=async()=>{const f=await checkUpdate();$("version").text
 $("updatenow").onclick=()=>location.reload();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
 checkUpdate();
+
+// ---- install videos: nothing is downloaded until someone taps ----
+const CLIPS=["iphone","android"];
+function watch(k){
+  $("wmsg").textContent="";
+  CLIPS.forEach(c=>{
+    const v=$("v-"+c),on=c===k&&v.hidden;v.hidden=!on;$("w-"+c).setAttribute("aria-expanded",on);$("w-"+c).setAttribute("aria-pressed",on);
+    if(on){if(v.error)v.load();v.play().catch(()=>{})}else v.pause();
+  });
+}
+CLIPS.forEach(c=>{$("w-"+c).onclick=()=>watch(c);$("v-"+c).onerror=()=>{if(!$("v-"+c).hidden)$("wmsg").textContent="The video could not be loaded. Connect to the internet and try again, or follow the written steps above."}});
+if(/android/i.test(navigator.userAgent))$("watchrow").prepend($("w-android"));
+$("help").addEventListener("toggle",()=>{if(!$("help").open)CLIPS.forEach(c=>$("v-"+c).pause())});
 
 // ---- settings ----
 THEMES.forEach((t,i)=>{const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=t;c.id="theme"+i;l.append(c,t);$("themes").append(l)});

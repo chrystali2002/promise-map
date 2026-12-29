@@ -12,9 +12,9 @@
 @media (prefers-color-scheme:dark){:root{--bg:#14191d;--card:#1d242a;--ink:#e8e6df;--mute:#9da8b2;--line:#333d45;--accent:#8fc1b8;--on:#10201f}}
 :root[data-theme="light"]{--bg:#f6f4ee;--card:#fff;--ink:#202a33;--mute:#5d6874;--line:#d9d5ca;--accent:#2f5d62;--on:#fff}
 :root[data-theme="dark"]{--bg:#14191d;--card:#1d242a;--ink:#e8e6df;--mute:#9da8b2;--line:#333d45;--accent:#8fc1b8;--on:#10201f}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
 main{max-width:720px;margin:0 auto;padding:20px 16px 60px}h1,h2{font-family:Georgia,serif;line-height:1.2;margin:0 0 6px}h2{font-size:1.25rem}
-.mute{color:var(--mute);font-size:.9rem}
+[hidden]{display:none!important}.mute{color:var(--mute);font-size:.9rem}
 button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 button{cursor:pointer}button[aria-pressed="true"],button.primary{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
@@ -36,9 +36,17 @@ button{cursor:pointer}button[aria-pressed="true"],button.primary{background:var(
 <ol>
 <li>Pick the month, then tap a chapter in "Today's reading" or the "Daily reading plan". The plan spreads each book over the whole month.</li>
 <li>Tap a verse that holds a promise. Its reference is filled in for you.</li>
-<li>Write the promise in your own words, its condition and context, and your prayer. Then tap Save promise.</li>
+<li>Write the promise in your own words, its condition and context, and your prayer. Choose any themes, then tap Save promise.</li>
 <li>Tap "Mark as read" when you finish the chapter.</li>
 </ol>
+<h3>Keep going with a promise</h3>
+<ul>
+<li>Under "Your promises", mark each one "Still praying" or "Answered". You can add the date and what happened.</li>
+<li>Use Theme and Prayer to see matching promises from every book.</li>
+<li>"Share" makes an image or message without your prayer.</li>
+<li>"Listen" reads a chapter aloud, using your phone's own voice.</li>
+<li>Under Settings, change the text size or choose a later start month.</li>
+</ul>
 <h3>Back up your journal</h3>
 <p>Your journal is saved only on this device. Deleting the app, clearing browser data or losing your phone can erase it.</p>
 <ul>
@@ -56,23 +64,28 @@ button{cursor:pointer}button[aria-pressed="true"],button.primary{background:var(
 <p>This app counts visits and installs anonymously using GoatCounter, without cookies. Your journal entries, prayers and reading progress are never sent.</p>
 </details>
 <style>#months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:14px}#months button{padding:8px 0}#chapters{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#chapters button{min-width:42px;padding:5px 8px;font-size:.85rem}</style>
+<style>#nudge{border-color:var(--accent)}#potd .words{font-family:Georgia,serif;font-size:1.1rem}#potd div,#potd p{overflow-wrap:anywhere;white-space:pre-wrap;margin:6px 0 0}</style>
+<section class="card" id="nudge" hidden><strong>Time for a backup</strong><div class="mute" id="nudgetext"></div>
+<div class="row"><button type="button" class="primary" id="nudgeyes">Save backup</button><button type="button" id="nudgelater">Remind me later</button></div></section>
+<section class="card" id="potd" hidden><h2>Your promise for today</h2><strong id="potdref"></strong><div class="words" id="potdwords"></div><div id="potdprayer"></div>
+<div class="row"><button type="button" id="potdnext">Show another</button></div></section>
 <nav id="months" aria-label="Month"></nav>
 <section class="card">
 <h2 id="book"></h2><div id="theme"></div><div class="mute" id="pace"></div>
-<style>#today{margin:12px 0;padding:12px;border:1px solid var(--accent);border-radius:10px}#today[hidden]{display:none}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips button{min-width:42px;padding:6px 9px;font-size:.85rem}#plan{margin:12px 0}#plan summary{cursor:pointer;font-weight:bold}.day{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.day:first-child{border-top:0}.day>span{flex:0 0 58px;font-size:.9rem}.day .chips{margin:0}.day.now>span{font-weight:bold;color:var(--accent)}</style>
+<style>#today{margin:12px 0;padding:12px;border:1px solid var(--accent);border-radius:10px}#today[hidden]{display:none}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips button{min-width:42px;padding:6px 9px;font-size:.85rem}#plan{margin:12px 0}#plan summary{cursor:pointer;font-weight:bold}.day{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.day:first-child{border-top:0}.day>span{flex:0 0 3.8rem;font-size:.9rem}.day .chips{margin:0}.day.now>span{font-weight:bold;color:var(--accent)}</style>
 <div id="today" hidden><strong>Today's reading</strong><div class="chips" id="todaychips"></div><div class="mute" id="behind"></div></div>
 <details id="plan"><summary>Daily reading plan</summary><div id="days"></div></details>
 <strong>All chapters</strong>
 <div class="mute" id="progress"></div><div id="chapters"></div>
 </section>
-<style>#reader{scroll-margin-top:8px}#verses button{display:block;width:100%;text-align:left;border:0;background:none;padding:5px 2px;font-family:Georgia,serif;line-height:1.6}#verses sup{color:var(--mute);margin-right:5px}#translation{margin-top:8px}#nirv{display:inline-block;padding:8px 12px;border:1px solid var(--accent);border-radius:8px;color:var(--accent);text-decoration:none}</style>
+<style>#reader{scroll-margin-top:8px}#verses button{display:block;width:100%;text-align:left;border:0;background:none;padding:5px 2px;font-family:Georgia,serif;line-height:1.6}#verses sup{color:var(--mute);margin-right:5px}#translation{margin-top:8px}#verses button.speaking{background:color-mix(in srgb,var(--accent) 18%,transparent);border-radius:6px}#nirv{display:inline-block;padding:8px 12px;border:1px solid var(--accent);border-radius:8px;color:var(--accent);text-decoration:none}</style>
 <section class="card" id="reader" hidden>
 <h2 id="rtitle"></h2>
 <label class="mute">Translation <select id="translation"><option value="kjv">King James Version</option><option value="web">World English Bible</option></select></label>
 <div class="mute">Tap a verse to start a promise entry for it.</div>
 <div id="verses"></div>
 <p><a id="nirv" target="_blank" rel="noopener noreferrer">Read in NIrV on Bible Gateway ↗</a> <span class="mute">(needs internet)</span></p>
-<div class="row"><button type="button" id="mark" class="primary"></button><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button></div>
+<div class="row"><button type="button" id="mark" class="primary"></button><button type="button" id="listen" hidden>Listen</button><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button></div>
 </section>
 <style>form label{display:block;margin-top:10px;font-size:.9rem}form input,form select,form textarea{width:100%;margin-top:3px}.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}</style>
 <section class="card">
@@ -83,6 +96,8 @@ button{cursor:pointer}button[aria-pressed="true"],button.primary{background:var(
 <label>Type<select id="type"><option>Unconditional</option><option>Conditional</option><option>Not sure yet</option></select></label>
 <label>Condition and context (who was it spoken to?)<textarea id="context" rows="2" maxlength="2000"></textarea></label>
 <label>Personal application or prayer<textarea id="prayer" rows="3" maxlength="4000"></textarea></label>
+<style>fieldset{border:0;padding:0;margin:12px 0 0}legend{font-size:.9rem;padding:0}#themes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#themes label{display:flex;align-items:center;gap:6px;margin:0;padding:6px 10px;border:1px solid var(--line);border-radius:999px;cursor:pointer}#themes input{width:auto;margin:0;accent-color:var(--accent)}</style>
+<fieldset><legend>Themes (choose any that fit)</legend><div id="themes"></div></fieldset>
 <div class="row"><button class="primary" id="save" disabled>Save promise</button><button type="button" id="cancel" hidden>Cancel edit</button></div>
 <div class="mute" id="msg" role="status"></div>
 </form>
@@ -91,9 +106,21 @@ button{cursor:pointer}button[aria-pressed="true"],button.primary{background:var(
 <section class="card">
 <h2>Your promises</h2>
 <div class="row"><button id="scope" aria-pressed="false">Show whole year</button><button id="export">Export spreadsheet (CSV)</button></div>
+<style>.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.filters label{font-size:.9rem;min-width:0}.filters select{width:100%}.tag{color:var(--mute);font-size:.9rem}.answer{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;white-space:normal}.answer label{display:block;font-size:.9rem;margin-top:6px}.answer input,.answer textarea{width:100%}</style>
+<div class="filters"><label>Theme<select id="ftheme"></select></label><label>Prayer<select id="fstatus"><option value="">All</option><option value="praying">Still praying</option><option value="answered">Answered</option></select></label></div>
 <input id="search" type="search" placeholder="Search words or references" aria-label="Search">
 <div id="list"></div>
 </section>
+<style>#keep{background:var(--card)}#share canvas{width:100%;max-width:360px;display:block;margin:10px auto;border-radius:10px}
+@media print{body{background:#fff;color:#000}main>*:not(#keep){display:none!important}#keep{display:block!important;border:0;padding:0;margin:0}#keep .row,#keep .mute.screen{display:none}#keepbody article{break-inside:avoid}}
+#keepbody h1{text-align:center}#keepbody .sum{text-align:center}#keepbody h2{margin-top:24px;border-bottom:1px solid var(--line)}#keepbody article{padding:10px 0;overflow-wrap:anywhere;white-space:pre-wrap}#keepbody p{margin:4px 0}</style>
+<section class="card" id="share" hidden><h2>Share this promise</h2><div class="mute">Your prayer, notes and context are never included.</div><canvas id="canvas" width="1080" height="1080" role="img"></canvas>
+<div class="row"><button type="button" class="primary" id="shareimg">Share image</button><button type="button" id="sharetext">Share as message</button><button type="button" id="shareclose">Close</button></div><div class="mute" id="smsg" role="status"></div></section>
+<section class="card"><h2>Year in promises</h2><div class="mute">A keepsake of every promise, prayer and answer so far. It includes your private prayers.</div><div class="row"><button type="button" id="keepopen">Create keepsake</button></div></section>
+<section class="card" id="keep" hidden><div class="row"><button type="button" class="primary" id="keepprint">Print or save as PDF</button><button type="button" id="keepsave">Save as file</button><button type="button" id="keepclose">Close</button></div><div class="mute screen">If printing does not open on your phone, save the file and print it from a computer.</div><div id="keepbody"></div></section>
+<section class="card"><h2>Settings</h2>
+<div class="filters"><label>Text size<select id="size"><option value="100">Normal</option><option value="118">Large</option><option value="140">Extra large</option></select></label><label>Start with Genesis in<select id="startmonth"></select></label></div>
+<div class="mute" style="margin-top:8px">Starting later in the year? Choose your first month, and the 12 books follow from there. Your entries and reading progress stay with their books.</div></section>
 <section class="card">
 <h2>Backup</h2>
 <div class="mute">Your journal is stored only on this device. Save a backup often and keep it somewhere safe.</div>
@@ -118,11 +145,18 @@ const M=[
 ["December","Revelation","Ultimate fulfillment",range("",1,22)]];
 const $=id=>document.getElementById(id);
 let now=new Date();
-let month=now.getFullYear()===2027?now.getMonth():0, whole=false, editing=null, entries={}, done={}, store=null;
+let startAt="2027-01";
+const firstOf=i=>new Date(+startAt.slice(0,4),+startAt.slice(5)-1+i,1);
+const daysIn=i=>new Date(firstOf(i).getFullYear(),firstOf(i).getMonth()+1,0).getDate();
+const monthName=i=>firstOf(i).toLocaleDateString("en-US",{month:"long"});
+const currentBook=()=>{const f=firstOf(0),i=(now.getFullYear()-f.getFullYear())*12+now.getMonth()-f.getMonth();return i>=0&&i<12?i:-1};
+const THEMES=["Peace","Provision","Healing","Guidance","Protection","Strength","Forgiveness","Hope","God's presence","Salvation","Blessing","Courage"];
+const DAY=864e5;
+let month=Math.max(currentBook(),0), whole=false, editing=null, entries={}, done={}, store=null;
 
 function render(){
-  const [name,book,theme,ch]=M[month], days=new Date(2027,month+1,0).getDate();
-  [...$("months").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===month));
+  const [,book,theme,ch]=M[month], name=monthName(month), days=daysIn(month);
+  [...$("months").children].forEach((b,i)=>{b.textContent=monthName(i).slice(0,3);b.setAttribute("aria-pressed",i===month)});
   $("book").textContent=name+": "+book; $("theme").textContent=theme;
   $("pace").textContent=`${ch.length} chapters in ${days} days`;
   const set=new Set(done[month]||[]);
@@ -130,7 +164,7 @@ function render(){
   $("chapters").replaceChildren(...ch.map(c=>{const b=document.createElement("button");b.textContent=c;b.setAttribute("aria-pressed",set.has(c));b.onclick=()=>openChapter(c,true);return b}));
   const chip=c=>{const b=document.createElement("button");b.textContent=c+(set.has(c)?" ✓":"");b.setAttribute("aria-label","Chapter "+c+(set.has(c)?", read":""));b.setAttribute("aria-pressed",set.has(c));b.onclick=()=>openChapter(c,true);return b};
   const rest=()=>{const t=document.createElement("span");t.className="mute";t.textContent="Reflect or catch up";return t};
-  const current=now.getFullYear()===2027&&now.getMonth()===month?now.getDate():0;
+  const current=currentBook()===month?now.getDate():0;
   $("days").replaceChildren(...Array.from({length:days},(_,i)=>{
     const d=i+1,row=document.createElement("div"),when=document.createElement("span"),box=document.createElement("div"),list=forDay(month,d);
     row.className="day"+(d===current?" now":"");when.textContent=name.slice(0,3)+" "+d;box.className="chips";
@@ -145,14 +179,14 @@ function render(){
 }
 // spreads a month's chapters evenly over its days, starting on day 1
 function forDay(m,d){
-  const ch=M[m][3],days=new Date(2027,m+1,0).getDate();
+  const ch=M[m][3],days=daysIn(m);
   return ch.slice(Math.ceil((d-1)*ch.length/days),Math.ceil(d*ch.length/days));
 }
 document.addEventListener("visibilitychange",()=>{
   const t=new Date();
   if(!document.hidden&&t.toDateString()!==now.toDateString()){
-    const follow=now.getMonth()===month&&t.getFullYear()===2027&&t.getMonth()!==month&&!open&&!editing;
-    now=t;if(follow)month=t.getMonth();render();
+    const follow=currentBook()===month&&!open&&!editing;
+    now=t;if(follow&&currentBook()>=0)month=currentBook();render();showDaily();nudge();
   }
 });
 let open=null;
@@ -163,7 +197,7 @@ function place(label){
   return[month===3||month===4?"Isaiah":M[month][1],+label];
 }
 async function openChapter(label,scroll){
-  open={month,label};
+  open={month,label};hush();
   const t=$("translation").value,[book,n]=place(label),name=(book==="Psalms"?"Psalm":book)+" "+n;
   $("nirv").href="https://www.biblegateway.com/passage/?"+new URLSearchParams({search:book+" "+n,version:"NIRV"});
   $("reader").hidden=false;$("rtitle").textContent=name;$("verses").textContent="Loading…";markLabel();
@@ -191,62 +225,194 @@ const step=d=>openChapter(M[month][3][M[month][3].indexOf(open.label)+d],true);
 $("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
 try{$("translation").value=localStorage.getItem("promisemap-translation")||"kjv"}catch{}
 $("translation").onchange=()=>{try{localStorage.setItem("promisemap-translation",$("translation").value)}catch{}openChapter(open.label)};
+const themesOf=e=>Array.isArray(e.themes)?e.themes.filter(t=>THEMES.includes(t)):[];
+const niceDate=d=>/^\d{4}-\d\d-\d\d$/.test(d||"")?new Date(d+"T12:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"";
+const statusText=e=>e.status==="praying"?"Still praying":e.status==="answered"?["Answered",niceDate(e.answeredOn)].filter(Boolean).join(" "):"";
+const inOrder=l=>l.sort((a,b)=>a[1].month-b[1].month||a[1].at-b[1].at);
+const button=(text,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=text;b.onclick=fn;return b};
+const line=(text,cls,tag="div")=>{const d=document.createElement(tag);d.textContent=text;if(cls)d.className=cls;return d};
+function change(id,fields){
+  const e={...entries[id],...fields,changed:Date.now()};
+  return store.save(id,e).then(()=>{entries[id]=e;renderList()});
+}
 function renderList(){
-  const q=$("search").value.trim().toLowerCase();
-  const rows=Object.entries(entries).filter(([,e])=>(whole||q||e.month===month)&&(!q||[e.ref,e.promise,e.context,e.prayer,e.type].join(" ").toLowerCase().includes(q))).sort((a,b)=>a[1].month-b[1].month||a[1].at-b[1].at);
+  const q=$("search").value.trim().toLowerCase(),th=$("ftheme").value,st=$("fstatus").value;
+  const all=Object.values(entries);
+  $("ftheme").replaceChildren(...["",...THEMES].map(t=>{const o=document.createElement("option");o.value=t;o.textContent=t?`${t} (${all.filter(e=>themesOf(e).includes(t)).length})`:"All";return o}));$("ftheme").value=th;
+  const rows=inOrder(Object.entries(entries).filter(([,e])=>(whole||q||th||st||e.month===month)&&(!th||themesOf(e).includes(th))&&(!st||e.status===st)&&(!q||[e.ref,e.promise,e.context,e.prayer,e.type,e.note,...themesOf(e)].join(" ").toLowerCase().includes(q))));
   $("list").replaceChildren(...rows.map(([id,e])=>{
     const d=document.createElement("div");d.className="entry";
-    const h=document.createElement("strong");h.textContent=`${e.ref} · ${e.type}`;
-    const t=document.createElement("div");t.textContent=[e.promise,e.context&&"Context: "+e.context,e.prayer&&"Prayer: "+e.prayer].filter(Boolean).join("\n");
-    const ed=document.createElement("button");ed.textContent="Edit";ed.onclick=()=>{editing=id;fill(e);mode();$("form").scrollIntoView()};
-    const rm=document.createElement("button");rm.textContent="Delete";rm.onclick=()=>{if(rm.textContent==="Delete"){rm.textContent="Tap again to delete";return}
-      store.remove(id).then(()=>{delete entries[id];if(editing===id){editing=null;$("form").reset();mode()}renderList()}).catch(fail)};
-    d.append(h,t,ed,rm);return d}));
-  if(!rows.length)$("list").textContent=q?"No matches.":"Nothing mapped here yet.";
+    d.append(line(`${e.ref} · ${e.type}`,"","strong"),line([e.promise,e.context&&"Context: "+e.context,e.prayer&&"Prayer: "+e.prayer].filter(Boolean).join("\n")));
+    if(themesOf(e).length)d.append(line(themesOf(e).join(" · "),"tag"));
+    if(statusText(e))d.append(line(statusText(e)+(e.status==="answered"&&e.note?": "+e.note:""),"","div"));
+    const pray=button("Still praying",()=>change(id,{status:e.status==="praying"?"":"praying"}).catch(fail));pray.setAttribute("aria-pressed",e.status==="praying");
+    const ans=button("Answered",()=>{const old=d.querySelector(".answer");old?old.remove():d.append(answerBox(id,e))});ans.setAttribute("aria-pressed",e.status==="answered");
+    const rm=button("Delete",()=>{if(rm.textContent==="Delete"){rm.textContent="Tap again to delete";return}
+      store.remove(id).then(()=>{delete entries[id];if(editing===id){editing=null;$("form").reset();mode()}renderList();showDaily()}).catch(fail)});
+    d.append(pray,ans,button("Share",()=>openShare(e)),button("Edit",()=>{editing=id;fill(e);mode();$("form").scrollIntoView()}),rm);return d}));
+  if(!rows.length)$("list").textContent=q||th||st?"No matches.":"Nothing mapped here yet.";
 }
+function answerBox(id,e){
+  const box=document.createElement("div"),l1=line("Date answered","","label"),l2=line("What happened? (optional)","","label"),date=document.createElement("input"),note=document.createElement("textarea");
+  box.className="answer";date.type="date";date.value=e.answeredOn||new Date().toLocaleDateString("en-CA");note.rows=2;note.maxLength=2000;note.value=e.note||"";l1.append(date);l2.append(note);
+  box.append(l1,l2,button("Save answer",()=>change(id,{status:"answered",answeredOn:date.value,note:note.value.trim()}).catch(fail)));
+  if(e.status==="answered")box.append(button("Not answered yet",()=>change(id,{status:"praying"}).catch(fail)));
+  return box;
+}
+
+// ---- promise for today ----
+let shift=0;
+function showDaily(){
+  const l=inOrder(Object.entries(entries)).map(x=>x[1]);$("potd").hidden=!l.length;if(!l.length)return;
+  const day=Math.floor((now-now.getTimezoneOffset()*6e4)/DAY),e=l[(day*7+shift)%l.length];
+  $("potdref").textContent=e.ref;$("potdwords").textContent=e.promise;$("potdprayer").textContent=e.prayer?"Your prayer: "+e.prayer:"";$("potdnext").hidden=l.length<2;
+}
+$("potdnext").onclick=()=>{shift++;showDaily()};
+
+// ---- backup reminder ----
+const getNum=k=>{try{return +localStorage.getItem(k)||0}catch{return 0}};
+const setItem=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+function nudge(){
+  const last=getNum("promisemap-backup"),times=Object.values(entries).map(e=>e.changed||e.at||0).filter(t=>t>last);
+  const since=last||Math.min(...times);
+  const due=times.length&&Date.now()-since>14*DAY&&Date.now()>getNum("promisemap-snooze");
+  $("nudge").hidden=!due;
+  if(due)$("nudgetext").textContent=`${times.length} new or changed ${times.length===1?"promise is":"promises are"} not in a backup yet. A backup protects your journal if you lose or change your phone.`;
+}
+$("nudgelater").onclick=()=>{setItem("promisemap-snooze",Date.now()+3*DAY);nudge()};
+$("nudgeyes").onclick=()=>$("backup").click();
+
+// ---- listen ----
+let speech=0,said=null;
+const canSpeak="speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
+$("listen").hidden=!canSpeak;
+function hush(){speech++;if(canSpeak)speechSynthesis.cancel();$("listen").textContent="Listen";document.querySelectorAll(".speaking").forEach(b=>b.classList.remove("speaking"))}
+$("listen").onclick=()=>{
+  if($("listen").textContent==="Stop")return hush();
+  hush();const run=speech,v=[...$("verses").querySelectorAll("button")];if(!v.length)return;$("listen").textContent="Stop";
+  const say=i=>{
+    if(run!==speech)return;if(i>=v.length)return hush();
+    v.forEach((b,j)=>b.classList.toggle("speaking",i===j));v[i].scrollIntoView({block:"nearest"});
+    said=new SpeechSynthesisUtterance(v[i].lastChild.textContent);said.lang="en-US";said.rate=.95;
+    said.onend=()=>say(i+1);said.onerror=()=>{if(run===speech)hush()};speechSynthesis.speak(said);
+  };say(0);
+};
+addEventListener("pagehide",hush);
+
+// ---- share ----
+let shared=null;
+const BOOKS=["Genesis","Deuteronomy","Joshua","Isaiah","Jeremiah","Psalms","Proverbs","John","Romans","Ephesians","Philippians","Revelation"];
+async function verseText(ref){
+  const m=ref.match(/^([A-Za-z]+)\s+(\d+):(\d+)(?:\s*[-–]\s*(\d+))?\s*(?:\((KJV|WEB)\))?$/i);if(!m)return null;
+  const book=BOOKS.find(b=>b.toLowerCase()===(m[1].toLowerCase()==="psalm"?"psalms":m[1].toLowerCase())),t=(m[5]||"KJV").toLowerCase(),a=+m[3],z=+(m[4]||a);
+  if(!book||z<a||z-a>5)return null;
+  try{
+    texts[t]=texts[t]||fetch(t+".json").then(r=>{if(!r.ok)throw 0;return r.json()});
+    const v=(await texts[t])[book][+m[2]-1].slice(a-1,z);if(v.length!==z-a+1)return null;
+    return{text:v.join(" "),ref:`${m[1]} ${m[2]}:${a}${z>a?"-"+z:""} (${t.toUpperCase()})`};
+  }catch{delete texts[t];return null}
+}
+function wrap(x,text,w){const out=[];let l="";for(const p of text.split(/\s+/)){if(l&&x.measureText(l+" "+p).width>w){out.push(l);l=p}else l=l?l+" "+p:p}out.push(l);return out}
+async function openShare(e){
+  const v=await verseText(e.ref),text=v?v.text:e.promise,ref=v?v.ref:e.ref,c=$("canvas"),x=c.getContext("2d");
+  x.fillStyle="#2f5d62";x.fillRect(0,0,1080,1080);x.strokeStyle="#d9a441";x.lineWidth=4;x.strokeRect(50,50,980,980);
+  x.fillStyle="#f6f4ee";x.textAlign="center";x.textBaseline="middle";
+  let size=70,rows;do{size-=2;x.font=size+"px Georgia, serif";rows=wrap(x,text,840)}while((rows.length*size*1.4>690||rows.some(r=>x.measureText(r).width>860))&&size>14);
+  const h=size*1.4,top=470-(rows.length-1)*h/2;rows.forEach((r,i)=>x.fillText(r,540,top+i*h));
+  x.fillStyle="#e9c27a";x.font="bold 40px Georgia, serif";x.fillText(ref,540,890,860);
+  x.fillStyle="#f6f4ee";x.font="26px system-ui, sans-serif";x.fillText("Promise Map 2027",540,965);
+  c.setAttribute("aria-label",text+" "+ref);
+  const blob=await new Promise(r=>c.toBlob(r,"image/png"));
+  shared={file:new File([blob],"promise.png",{type:"image/png"}),text:`${v?"“"+text+"”":text}\n${ref}`};
+  $("smsg").textContent=v?"":"The verse text is not in the app for this reference, so your own words are shown. Check them before sharing.";
+  $("share").hidden=false;$("share").scrollIntoView();
+}
+$("shareimg").onclick=()=>{
+  if(navigator.canShare?.({files:[shared.file]}))navigator.share({files:[shared.file]}).catch(e=>{if(e.name!=="AbortError")$("smsg").textContent="Sharing did not open. Try again."});
+  else{download("promise.png",shared.file,"image/png");$("smsg").textContent="Image saved to your downloads."}
+};
+$("sharetext").onclick=()=>{
+  if(navigator.share)navigator.share({text:shared.text}).catch(e=>{if(e.name!=="AbortError")$("smsg").textContent="Sharing did not open. Try again."});
+  else navigator.clipboard.writeText(shared.text).then(()=>$("smsg").textContent="Copied. Paste it into your message.",()=>$("smsg").textContent="Copying did not work.");
+};
+$("shareclose").onclick=()=>$("share").hidden=true;
+
+// ---- keepsake ----
+$("keepopen").onclick=()=>{
+  const l=inOrder(Object.values(entries).map(e=>[0,e])).map(x=>x[1]),k=$("keepbody"),n=l.filter(e=>e.status==="answered").length,read=Object.values(done).reduce((a,x)=>a+x.length,0);
+  k.replaceChildren(line("My Year in Promises","","h1"),line(`${l.length} ${l.length===1?"promise":"promises"} · ${n} answered · ${read} chapters read`,"sum","p"));
+  let last=-1;
+  l.forEach(e=>{
+    if(e.month!==last){last=e.month;k.append(line(`${monthName(last)}: ${M[last][1]}`,"","h2"))}
+    const a=document.createElement("article");a.append(line(e.ref,"","strong"),line(e.promise,"","p"));
+    [e.context&&`${e.type}. ${e.context}`,e.prayer&&"Prayer: "+e.prayer,statusText(e)&&statusText(e)+(e.status==="answered"&&e.note?": "+e.note:"")].filter(Boolean).forEach(t=>a.append(line(t,"","p")));k.append(a)});
+  $("keep").hidden=false;$("keep").scrollIntoView();
+};
+$("keepclose").onclick=()=>$("keep").hidden=true;
+$("keepprint").onclick=()=>print();
+$("keepsave").onclick=()=>download("my-year-in-promises.html",'<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Year in Promises</title><style>body{max-width:680px;margin:30px auto;padding:0 16px;font:17px/1.6 Georgia,serif}h1,.sum{text-align:center}h2{border-bottom:1px solid #ccc;margin-top:28px}article{break-inside:avoid;padding:8px 0;overflow-wrap:anywhere;white-space:pre-wrap}p{margin:4px 0}</style>'+$("keepbody").innerHTML+"</html>","text/html");
+
+// ---- settings ----
+THEMES.forEach((t,i)=>{const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=t;c.id="theme"+i;l.append(c,t);$("themes").append(l)});
+const boxes=()=>[...$("themes").querySelectorAll("input")];
+for(let i=0;i<12;i++){const o=document.createElement("option");o.value="2027-"+String(i+1).padStart(2,"0");o.textContent=new Date(2027,i,1).toLocaleDateString("en-US",{month:"long",year:"numeric"});$("startmonth").append(o)}
+const goodStart=v=>/^2027-(0[1-9]|1[0-2])$/.test(v||"");
+function useStart(v){startAt=goodStart(v)?v:"2027-01";$("startmonth").value=startAt}
+$("startmonth").onchange=()=>{const v=$("startmonth").value;write(n=>n.s={...n.s,start:v}).then(()=>{useStart(v);month=Math.max(currentBook(),0);open=null;hush();$("reader").hidden=true;render()}).catch(()=>{useStart(startAt);fail()})};
+function useSize(v){if(!["100","118","140"].includes(v))v="100";document.documentElement.style.fontSize=v+"%";$("size").value=v}
+try{useSize(localStorage.getItem("promisemap-size"))}catch{}
+$("size").onchange=()=>{useSize($("size").value);setItem("promisemap-size",$("size").value)};
+$("ftheme").onchange=$("fstatus").onchange=renderList;
 const F=["ref","promise","type","context","prayer"];
-const fill=e=>F.forEach(k=>$(k).value=e[k]||"");
+const fill=e=>{F.forEach(k=>$(k).value=e[k]||"");boxes().forEach(b=>b.checked=themesOf(e).includes(b.value))};
 function mode(){$("formtitle").textContent=editing?"Edit promise":"Map a promise";$("cancel").hidden=!editing}
 function fail(){$("msg").textContent="That did not save. Check your connection and try again."}
 
-M.forEach((m,i)=>{const b=document.createElement("button");b.textContent=m[0].slice(0,3);b.onclick=()=>{month=i;open=null;$("reader").hidden=true;render()};$("months").append(b)});
+M.forEach((m,i)=>{const b=document.createElement("button");b.textContent=m[0].slice(0,3);b.onclick=()=>{month=i;open=null;hush();$("reader").hidden=true;render()};$("months").append(b)});
 $("cancel").onclick=()=>{editing=null;$("form").reset();mode()};
 $("scope").onclick=()=>{whole=!whole;$("scope").setAttribute("aria-pressed",whole);renderList()};
 $("search").oninput=renderList;
 $("form").onsubmit=ev=>{
   ev.preventDefault();if(!store)return;
-  const e={};F.forEach(k=>e[k]=$(k).value.trim());
+  const e={...(entries[editing]||{})};F.forEach(k=>e[k]=$(k).value.trim());e.themes=boxes().filter(b=>b.checked).map(b=>b.value);e.changed=Date.now();
   if(!e.ref||!e.promise)return;
   const id=editing||"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   e.month=entries[id]?entries[id].month:month;e.at=entries[id]?entries[id].at:Date.now();
   $("save").disabled=true;
-  store.save(id,e).then(()=>{entries[id]=e;editing=null;$("form").reset();mode();$("msg").textContent="Saved "+e.ref+".";renderList()}).catch(fail).finally(()=>$("save").disabled=false);
+  store.save(id,e).then(()=>{entries[id]=e;editing=null;$("form").reset();mode();$("msg").textContent="Saved "+e.ref+".";renderList();showDaily();nudge()}).catch(fail).finally(()=>$("save").disabled=false);
 };
 $("export").onclick=()=>{
   const cell=v=>{v=String(v??"");if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
-  const rows=[["Month","Verse Reference","The Promise","Type","Condition / Context","Application / Prayer"],...Object.values(entries).sort((a,b)=>a.month-b.month||a.at-b.at).map(e=>[M[e.month][0],e.ref,e.promise,e.type,e.context,e.prayer])];
+  const rows=[["Month","Verse Reference","The Promise","Type","Condition / Context","Application / Prayer","Themes","Prayer Status","Date Answered","What Happened"],...Object.values(entries).sort((a,b)=>a.month-b.month||a.at-b.at).map(e=>[monthName(e.month),e.ref,e.promise,e.type,e.context,e.prayer,themesOf(e).join("; "),e.status==="praying"?"Still praying":e.status==="answered"?"Answered":"",e.status==="answered"?e.answeredOn:"",e.status==="answered"?e.note:""])];
   download("promise-map-2027.csv","\ufeff"+rows.map(r=>r.map(cell).join(",")).join("\r\n"),"text/csv");
 };
+// iPhone home screen apps save files through the share sheet; everything else downloads them.
 function download(name,data,type){
+  if(navigator.standalone===true){
+    const file=new File([data],name,{type});
+    if(navigator.canShare?.({files:[file]}))return navigator.share({files:[file]}).then(()=>true,()=>false);
+  }
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;
-  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);return Promise.resolve(true);
 }
 const KEY="promisemap2027";
-let data={e:{},d:{}};
+let data={e:{},d:{},s:{}};
 function write(change){
   const next=JSON.parse(JSON.stringify(data));change(next);
   try{localStorage.setItem(KEY,JSON.stringify(next))}catch(x){return Promise.reject(x)}
   data=next;return Promise.resolve();
 }
-$("backup").onclick=()=>download("promise-map-backup-"+new Date().toLocaleDateString("en-CA")+".json",JSON.stringify(data),"application/json");
+$("backup").onclick=()=>{const at=Date.now();
+  download("promise-map-backup-"+new Date().toLocaleDateString("en-CA")+".json",JSON.stringify(data),"application/json").then(ok=>{
+    if(ok)setItem("promisemap-backup",at);$("bmsg").textContent=ok?"Backup created. Check that you can find the file.":"No backup was saved.";nudge()})};
 $("restorebtn").onclick=()=>$("file").click();
 $("file").onchange=async()=>{
   const f=$("file").files[0];$("file").value="";if(!f||!store)return;
   try{
     const b=JSON.parse(await f.text());
     const good=Object.entries(b.e).filter(([,e])=>e&&typeof e.ref==="string"&&typeof e.promise==="string"&&M[e.month]);
-    await write(n=>{good.forEach(([i,e])=>n.e[i]=e);Object.entries(b.d||{}).forEach(([m,l])=>{if(M[m]&&Array.isArray(l))n.d[m]=[...new Set([...(n.d[m]||[]),...l])]})});
-    entries={...data.e};done={...data.d};render();$("bmsg").textContent=`Restored ${good.length} promises.`;
+    await write(n=>{good.forEach(([i,e])=>n.e[i]=e);Object.entries(b.d||{}).forEach(([m,l])=>{if(M[m]&&Array.isArray(l))n.d[m]=[...new Set([...(n.d[m]||[]),...l])]});if(goodStart(b.s?.start))n.s={...n.s,start:b.s.start}});
+    entries={...data.e};done={...data.d};useStart(data.s?.start);month=Math.max(currentBook(),0);open=null;hush();$("reader").hidden=true;render();showDaily();$("bmsg").textContent=`Restored ${good.length} promises.`;
   }catch{$("bmsg").textContent="That file could not be restored. Choose a Promise Map backup file."}
 };
 // Anonymous counts only. A plain image request is used so that no outside script runs on this page.
@@ -269,11 +435,11 @@ function start(){
   let note;
   try{
     const raw=localStorage.getItem(KEY);if(raw)data=JSON.parse(raw);
-    entries={...data.e};done={...data.d};
+    entries={...data.e};done={...data.d};useStart(data.s?.start);month=Math.max(currentBook(),0);
     store={save:(i,e)=>write(n=>n.e[i]=e),remove:i=>write(n=>delete n.e[i]),setDone:(m,l)=>write(n=>n.d[m]=l)};
     note="Private journal, saved on this device.";
   }catch{note="Could not open your journal. Check that browser storage is allowed, then reload."}
-  $("status").textContent=note;$("save").disabled=!store;render();
+  $("status").textContent=note;$("save").disabled=!store;render();showDaily();nudge();
   $("help").open=!!store&&!Object.keys(entries).length&&!matchMedia("(display-mode: standalone)").matches;
   navigator.storage?.persist?.();
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");

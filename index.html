@@ -34,7 +34,7 @@ button{cursor:pointer}button[aria-pressed="true"],button.primary{background:var(
 <p>Do this before writing entries, and always open the app from its icon.</p>
 <h3>Map a promise</h3>
 <ol>
-<li>Pick the month, then tap a chapter to read it.</li>
+<li>Pick the month, then tap a chapter in "Today's reading" or the "Daily reading plan". The plan spreads each book over the whole month.</li>
 <li>Tap a verse that holds a promise. Its reference is filled in for you.</li>
 <li>Write the promise in your own words, its condition and context, and your prayer. Then tap Save promise.</li>
 <li>Tap "Mark as read" when you finish the chapter.</li>
@@ -59,6 +59,10 @@ button{cursor:pointer}button[aria-pressed="true"],button.primary{background:var(
 <nav id="months" aria-label="Month"></nav>
 <section class="card">
 <h2 id="book"></h2><div id="theme"></div><div class="mute" id="pace"></div>
+<style>#today{margin:12px 0;padding:12px;border:1px solid var(--accent);border-radius:10px}#today[hidden]{display:none}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips button{min-width:42px;padding:6px 9px;font-size:.85rem}#plan{margin:12px 0}#plan summary{cursor:pointer;font-weight:bold}.day{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.day:first-child{border-top:0}.day>span{flex:0 0 58px;font-size:.9rem}.day .chips{margin:0}.day.now>span{font-weight:bold;color:var(--accent)}</style>
+<div id="today" hidden><strong>Today's reading</strong><div class="chips" id="todaychips"></div><div class="mute" id="behind"></div></div>
+<details id="plan"><summary>Daily reading plan</summary><div id="days"></div></details>
+<strong>All chapters</strong>
 <div class="mute" id="progress"></div><div id="chapters"></div>
 </section>
 <style>#reader{scroll-margin-top:8px}#verses button{display:block;width:100%;text-align:left;border:0;background:none;padding:5px 2px;font-family:Georgia,serif;line-height:1.6}#verses sup{color:var(--mute);margin-right:5px}#translation{margin-top:8px}#nirv{display:inline-block;padding:8px 12px;border:1px solid var(--accent);border-radius:8px;color:var(--accent);text-decoration:none}</style>
@@ -113,24 +117,44 @@ const M=[
 ["November","Ephesians and Philippians","Inheritance and provision",range("Eph",1,6).concat(range("Phil",1,4))],
 ["December","Revelation","Ultimate fulfillment",range("",1,22)]];
 const $=id=>document.getElementById(id);
-const now=new Date();
+let now=new Date();
 let month=now.getFullYear()===2027?now.getMonth():0, whole=false, editing=null, entries={}, done={}, store=null;
 
 function render(){
   const [name,book,theme,ch]=M[month], days=new Date(2027,month+1,0).getDate();
   [...$("months").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===month));
   $("book").textContent=name+": "+book; $("theme").textContent=theme;
-  let pace=`${ch.length} chapters in ${days} days`;
-  if(now.getFullYear()===2027&&now.getMonth()===month){
-    const d=now.getDate(), a=Math.floor((d-1)*ch.length/days), z=Math.floor(d*ch.length/days);
-    pace+=z>a?`. Today: ${ch.slice(a,z).join(", ")}`:". Today: reflect or catch up";
-  }
-  $("pace").textContent=pace;
+  $("pace").textContent=`${ch.length} chapters in ${days} days`;
   const set=new Set(done[month]||[]);
   $("progress").textContent=`${set.size} of ${ch.length} read. Tap a chapter to open it.`;
   $("chapters").replaceChildren(...ch.map(c=>{const b=document.createElement("button");b.textContent=c;b.setAttribute("aria-pressed",set.has(c));b.onclick=()=>openChapter(c,true);return b}));
+  const chip=c=>{const b=document.createElement("button");b.textContent=c+(set.has(c)?" ✓":"");b.setAttribute("aria-label","Chapter "+c+(set.has(c)?", read":""));b.setAttribute("aria-pressed",set.has(c));b.onclick=()=>openChapter(c,true);return b};
+  const rest=()=>{const t=document.createElement("span");t.className="mute";t.textContent="Reflect or catch up";return t};
+  const current=now.getFullYear()===2027&&now.getMonth()===month?now.getDate():0;
+  $("days").replaceChildren(...Array.from({length:days},(_,i)=>{
+    const d=i+1,row=document.createElement("div"),when=document.createElement("span"),box=document.createElement("div"),list=forDay(month,d);
+    row.className="day"+(d===current?" now":"");when.textContent=name.slice(0,3)+" "+d;box.className="chips";
+    box.append(...(list.length?list.map(chip):[rest()]));row.append(when,box);return row}));
+  $("today").hidden=!current;
+  if(current){
+    const list=forDay(month,current),late=ch.slice(0,Math.ceil((current-1)*ch.length/days)).filter(c=>!set.has(c)).length;
+    $("todaychips").replaceChildren(...(list.length?list.map(chip):[rest()]));
+    $("behind").textContent=late?`${late} earlier ${late===1?"chapter":"chapters"} to catch up on. The daily plan shows which.`:"";
+  }
   renderList();
 }
+// spreads a month's chapters evenly over its days, starting on day 1
+function forDay(m,d){
+  const ch=M[m][3],days=new Date(2027,m+1,0).getDate();
+  return ch.slice(Math.ceil((d-1)*ch.length/days),Math.ceil(d*ch.length/days));
+}
+document.addEventListener("visibilitychange",()=>{
+  const t=new Date();
+  if(!document.hidden&&t.toDateString()!==now.toDateString()){
+    const follow=now.getMonth()===month&&t.getFullYear()===2027&&t.getMonth()!==month&&!open&&!editing;
+    now=t;if(follow)month=t.getMonth();render();
+  }
+});
 let open=null;
 const texts={};
 function place(label){

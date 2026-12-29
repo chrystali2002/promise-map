@@ -30,9 +30,11 @@ The app counts visits and installs anonymously with GoatCounter, without cookies
 
 
 ## Add it to a phone
-- iPhone: open the link in Safari, tap Share, then "Add to Home Screen".
-- Android: open the link in Chrome, open the menu, then "Install app" or "Add to Home screen".
+- iPhone: open the link in Safari. Tap the three lines (☰) to the left of the address, then "Share", then "Add to Home Screen". If you don't see it, tap "View More" first. Leave "Open as Web App" on and tap "Add". On iOS 26, tap the three dots (•••) instead of the three lines. If you see a Share button on the page bar, just tap that.
+- Android: open the link in Chrome and tap the three dots (⋮). Tap "Install and create shortcut", then "Install". On some phones the menu says "Install app" or "Add to Home screen" instead. If you are offered both, choose "Install", not "Create shortcut".
 
 Add it to the home screen before writing entries, and always open it from the icon.
+
+
 
 
